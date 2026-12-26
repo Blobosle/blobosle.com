@@ -1,0 +1,35 @@
+@theme {
+  --spacing-work: 175rem;
+  --animate-preview-in: preview-in 100ms cubic-bezier(0.33, 1, 0.68, 1);
+  --animate-preview-out: preview-out 250ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+  --animate-preview-image: preview-image 200ms cubic-bezier(0.33, 1, 0.68, 1);
+
+  @keyframes preview-in {
+    from { scale: 0.6; }
+    to { scale: 1; }
+  }
+
+  @keyframes preview-out {
+    from { scale: 1; }
+    to { scale: 0.6; }
+  }
+
+  @keyframes preview-image {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+}
+
+@theme inline {
+  --translate-preview-x: clamp(16px, var(--pointer-x) + 20px, 100vw - 100% - 16px);
+  --translate-preview-y: clamp(16px, var(--pointer-y) + 20px, 100vh - 100% - 16px);
+}
+
+@utility contribution-date {
+  @apply text-center font-interregular text-lg text-stone-600;
+  writing-mode: vertical-rl;
+}
+
+@utility preview-image {
+  @apply absolute inset-0 size-full object-cover;
+}

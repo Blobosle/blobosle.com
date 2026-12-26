@@ -1,0 +1,47 @@
+@theme {
+  --animate-uncover: uncover 1.3s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  --animate-greet: greet 1s ease both;
+
+  @keyframes uncover {
+    from {
+      clip-path: inset(0);
+    }
+    to {
+      clip-path: inset(50%);
+      transform: rotate(3deg) skewX(10deg) scale(1.05);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes greet {
+    10%, 20% { transform: scale(0.9) rotate(-3deg); }
+    30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+    40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-visible]) img {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  [data-reveal][data-visible] img {
+    transition: opacity 600ms, transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc((sibling-index() - 1) * 80ms + var(--delay, 0ms));
+  }
+
+  [data-reveal] + [data-reveal] {
+    --delay: 300ms;
+  }
+
+  .contact-letter {
+    transition: transform 600ms ease-in-out;
+    transition-delay: calc((sibling-index() - 1) * 20ms);
+  }
+
+  a:hover .contact-letter {
+    transform: translate(var(--x), var(--y)) rotate(var(--rotation));
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}

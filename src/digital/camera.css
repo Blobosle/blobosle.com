@@ -1,0 +1,64 @@
+@theme {
+  --font-camera: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  --leading-camera: 1.4;
+  --color-ink: #0b1221;
+  --color-muted: #606a7c;
+  --color-accent: #2563eb;
+  --color-action: #1d4ed8;
+  --color-frame: #e5e7ef;
+  --color-edge: #d7dcea;
+  --color-panel: #f3f5fa;
+  --background-image-camera: radial-gradient(1200px 900px at 15% -10%, white, #f3f5fb 45%, #f6f7fb);
+  --radius-display: 14px;
+  --shadow-panel: 0 8px 24px rgb(9 12 20 / 8%);
+  --shadow-preview: inset 0 0 0 1px rgb(14 23 38 / 5%);
+  --shadow-light: 0 0 14px rgb(37 99 235 / 30%);
+  --shadow-thumb: 0 0 10px rgb(37 99 235 / 30%);
+}
+
+@utility camera-card {
+  @apply rounded-2xl border border-frame bg-linear-to-b/srgb from-white to-panel p-4 shadow-panel;
+}
+
+@utility camera-label {
+  @apply mb-1.5 block text-xs/camera text-muted;
+}
+
+@utility camera-tip {
+  @apply text-[11px] text-muted;
+}
+
+@utility camera-row {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2;
+}
+
+@utility camera-field {
+  @apply w-full min-w-0 rounded-xl border border-edge bg-panel px-3 py-2.5 [font:revert];
+}
+
+@utility camera-slider {
+  @apply h-1 w-full appearance-none rounded-full bg-[#d9dfeb];
+
+  &::-webkit-slider-thumb {
+    @apply size-4.5 cursor-pointer appearance-none rounded-full border-0 bg-accent shadow-thumb;
+  }
+}
+
+@utility camera-button {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-edge;
+  @apply bg-linear-to-b/srgb from-panel to-white px-3.5 py-2.5 font-semibold tracking-[0.2px] shadow-panel select-none;
+  @apply hover:border-action hover:shadow-none hover:ring-4 hover:ring-accent/30 active:translate-y-px;
+  @apply disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60;
+
+  &:is(button) {
+    @apply [font-family:revert] [font-size:revert] [line-height:revert];
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 80ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  }
+}
+
+@utility camera-pill {
+  @apply rounded-full border border-frame bg-panel px-2.5 py-1.5;
+}

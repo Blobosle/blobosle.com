@@ -1,0 +1,49 @@
+@import "tailwindcss" source(none);
+@import "./components/hero/hero.css";
+@import "./components/projects/projects.css";
+@import "./digital/camera.css";
+@import "./animations.css";
+
+@source "../index.html";
+@source "./*.tsx";
+@source "./components";
+@source "./digital";
+
+@font-face {
+  font-family: InterRegular;
+  src: url("./assets/fonts/Inter_28pt-Regular.ttf");
+}
+
+@font-face {
+  font-family: InterSemiBold;
+  src: url("./assets/fonts/Inter_28pt-SemiBold.ttf");
+}
+
+@font-face {
+  font-family: InterLight;
+  src: url("./assets/fonts/Inter_28pt-Light.ttf");
+}
+
+@theme {
+  --font-interregular: InterRegular, sans-serif;
+  --font-intersemibold: InterSemiBold, sans-serif;
+  --font-interlight: InterLight, sans-serif;
+  --color-gradexit: #e6e7eb;
+  --text-body: 25px;
+  --text-feature: 50px;
+  --text-banner-mobile: 70px;
+  --text-display: 100px;
+  --spacing-greeting: 53.75rem;
+  --spacing-contact: 57.5rem;
+}
+
+@custom-variant group-engaged (.group:is(:hover, :focus-visible) &);
+@custom-variant other-engaged (:has(> a:is(:hover, :focus-visible)) > &:not(:hover, :focus-visible));
+
+@utility brand-name {
+  @apply whitespace-nowrap px-1 transition-transform duration-500 group-engaged:-translate-x-19 motion-reduce:transition-none;
+}
+
+@utility skill-row {
+  @apply flex flex-wrap justify-center;
+}

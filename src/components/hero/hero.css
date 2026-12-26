@@ -1,0 +1,46 @@
+@theme {
+  --spacing-mobile-hero: 50rem;
+  --spacing-hero: 88.75rem;
+  --spacing-mobile-name-gap: 32.5rem;
+  --spacing-name-gap: 42.5rem;
+
+  --text-tablet-name: 155px;
+  --text-tablet-name--line-height: 150px;
+  --text-desktop-name: 215px;
+  --text-desktop-name--line-height: 200px;
+  --text-wide-name: 265px;
+  --text-wide-name--line-height: 250px;
+  --text-small-banner: 115px;
+  --text-banner: 140px;
+}
+
+.hero-letter {
+  transform: translateY(calc(var(--travel, 0px) * var(--progress, 0)))
+    rotate(calc(var(--turn, 0deg) * var(--progress, 0)));
+}
+
+.banner-role {
+  @variant md {
+    transform: translateX(calc((100vw - 100% - 10px) * var(--progress, 0)));
+  }
+}
+
+.cursor-trail {
+  transform: translate3d(var(--x, -100px), var(--y, -100px), 0);
+}
+
+@layer components {
+  .scroll-hint {
+    transition: opacity 600ms cubic-bezier(0.33, 1, 0.68, 1) 1500ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    &[data-scrolled] {
+      opacity: 0;
+      transition-duration: 250ms;
+      transition-delay: 0ms;
+    }
+  }
+}
