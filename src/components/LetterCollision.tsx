@@ -36,20 +36,23 @@ export default function LetterCollision() {
     const media = gsap.matchMedia(hero)
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const maxScroll = ScrollTrigger.maxScroll(window)
-      gsap.set('.hero-letter', {
-        '--travel': () => `${gsap.utils.random(-0.5, 0.2) * maxScroll}px`,
-        '--turn': () => `${gsap.utils.random(-30, 30)}deg`,
-      })
-
-      // A single scroll trigger drives all letters along their individual paths.
-      gsap.fromTo(hero.current, { '--progress': 0 }, {
-        '--progress': 1,
-        ease: 'power2.out',
+      const burst = gsap.timeline({
+        defaults: {
+          y: () => gsap.utils.random(-0.5, 0.2) * maxScroll,
+          rotation: () => gsap.utils.random(-30, 30),
+          force3D: false,
+          ease: 'power2.out',
+        },
         scrollTrigger: {
           start: 0,
           end: () => window.innerHeight,
           scrub: 0.5,
         },
+      })
+      burst.to('h1 .hero-letter', {})
+
+      gsap.matchMedia(hero).add('(min-width: 48rem)', () => {
+        burst.to('p .hero-letter', {}, 0)
       })
     })
     return () => media.revert()

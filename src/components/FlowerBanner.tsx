@@ -23,7 +23,9 @@ export default function FlowerBanner() {
           scrub: true,
         },
       })
+    })
 
+    media.add('(min-width: 48rem) and (prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo('.banner-role', { '--progress': 0 }, {
         '--progress': 1,
         ease: 'power3.out',

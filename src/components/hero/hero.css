@@ -14,11 +14,6 @@
   --text-banner: 140px;
 }
 
-.hero-letter {
-  transform: translateY(calc(var(--travel, 0px) * var(--progress, 0)))
-    rotate(calc(var(--turn, 0deg) * var(--progress, 0)));
-}
-
 .banner-role {
   @variant md {
     transform: translateX(calc((100vw - 100% - 10px) * var(--progress, 0)));
