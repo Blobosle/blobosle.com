@@ -19,8 +19,13 @@ export default function Navbar() {
         <span className="whitespace-nowrap transition-transform duration-500 group-engaged:-translate-x-[calc(100%+10rem)] motion-reduce:transition-none">
           coded&nbsp;by
         </span>
-        <span className="brand-name">Benjamin</span>
-        <span className="brand-name hidden sm:inline">Lobos&nbsp;Lertpunyaroj</span>
+        <span className="whitespace-nowrap px-1 transition-transform duration-500 group-engaged:-translate-x-19 motion-reduce:transition-none">
+          Benjamin
+          <span className="hidden transition-[clip-path] duration-500 sm:inline-block motion-reduce:transition-none
+                           [clip-path:inset(0_100%_0_0)] group-engaged:[clip-path:inset(0)]">
+            &nbsp;Lobos&nbsp;Lertpunyaroj
+          </span>
+        </span>
       </a>
 
       <nav className="flex justify-center gap-6 pr-7 font-interregular md:pr-20 lg:pr-50">

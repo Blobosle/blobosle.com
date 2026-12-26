@@ -1,0 +1,17 @@
+@theme {
+  --font-archive: Arial, sans-serif;
+  --color-archive: #46574d;
+  --color-lecture: #4f7849;
+}
+
+@theme inline {
+  --spacing-course: 1em;
+}
+
+@utility course-heading {
+  @apply mb-course text-[1.125em] leading-tight font-bold text-[#48536b] dark:text-[#c2c7d0];
+}
+
+@utility archive-heading {
+  @apply py-1.25 text-[1.4em] leading-normal font-bold tracking-[-1px] text-archive;
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
 import { after, test } from 'node:test'
 import { createElement } from 'react'
-import { renderToReadableStream } from 'react-dom/server'
+import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { createServer } from 'vite'
 
@@ -55,6 +55,49 @@ test('the short links keep the original site destinations', async () => {
       const redirect = await renderRoute(path + suffix)
       assert.ok(redirect.includes(`href="${destination}"`), path + suffix)
     }
+  }
+})
+
+test('the Purdue directory links to each course and legacy bookmarks keep working', async () => {
+  const directory = await renderRoute('/purdue/')
+  for (const [course, title] of [
+    ['cs240', 'CS 240 - Programming in C - Underground Archive'],
+    ['cs250', 'CS 250 Final Exam Notes'],
+    ['cs251', 'CS 251 Archive'],
+    ['cs307', 'CS 307 Final Exam Flashcards'],
+  ]) {
+    const path = '/purdue/' + course
+    assert.ok(directory.includes(`href="${path}/"`), path)
+    for (const suffix of ['', '/', '/index.html']) {
+      const page = await renderRoute(path + suffix)
+      assert.ok(page.includes('<title>' + title), path + suffix)
+    }
+  }
+})
+
+test('CS 240 starts behind the password prompt', async () => {
+  const page = await renderRoute('/purdue/cs240/')
+  assert.match(page, /type="password"/)
+  assert.doesNotMatch(page, /\.pdf/)
+})
+
+test('Purdue course links cover the local archives and original notes download', async () => {
+  const { default: Archive } = await vite.ssrLoadModule('/src/purdue/cs240/Archive.tsx')
+  const notes = await renderRoute('/purdue/cs250/')
+  assert.ok(notes.includes('href="https://raw.githubusercontent.com/Blobosle/CS250-Notes/main/main.pdf"'))
+  const flashcards = await renderRoute('/purdue/cs307/')
+  assert.ok(flashcards.includes('href="/purdue/cs307/cs307final.apkg"'))
+  assert.ok((await stat('public/purdue/cs307/cs307final.apkg')).size > 0)
+
+  for (const [page, count] of [
+    [renderToStaticMarkup(createElement(Archive)), 108],
+    [await renderRoute('/purdue/cs251/'), 37],
+  ]) {
+    const files = new Set(Array.from(page.matchAll(/href="(\/purdue\/[^"]+\.pdf)"/g), match => match[1]))
+    assert.equal(files.size, count)
+    await Promise.all(Array.from(files, async file => {
+      assert.ok((await stat('public' + file)).size > 0, file)
+    }))
   }
 })
 
