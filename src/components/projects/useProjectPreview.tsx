@@ -1,16 +1,31 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { previewSrcSet } from './catalog'
 
 interface Preview {
   image: string
-  previous?: string
+  background?: string
   leaving: boolean
 }
 
 export function useProjectPreview() {
   const owner = useRef<number | null>(null)
   const position = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const incoming = useRef<HTMLImageElement>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
+  const leaving = preview?.leaving
+
+  useEffect(() => {
+    if (!leaving || !panel.current) return
+
+    // An interrupted exit can be canceled or never start at all.
+    const exit = panel.current.getAnimations().map(animation => animation.finished)
+    let canceled = false
+    Promise.allSettled(exit).then(() => {
+      if (!canceled) setPreview(current => current?.leaving ? null : current)
+    })
+    return () => { canceled = true }
+  }, [leaving])
 
   function previewHandlers(image: string) {
     function track(event: PointerEvent) {
@@ -22,7 +37,14 @@ export function useProjectPreview() {
 
       if (owner.current === event.pointerId) return
       owner.current = event.pointerId
-      setPreview(current => ({ image, previous: current?.image, leaving: false }))
+
+      // Keep the last loaded layer when crossing rows faster than images arrive.
+      const visible = incoming.current
+      const loaded = visible?.complete && visible.naturalWidth ? visible.getAttribute('src') : null
+      setPreview(current => {
+        if (image === current?.image) return current.leaving ? { ...current, leaving: false } : current
+        return { image, background: loaded ?? current?.background, leaving: false }
+      })
     }
 
     return {
@@ -31,42 +53,41 @@ export function useProjectPreview() {
       onPointerLeave(event: PointerEvent) {
         if (event.pointerType === 'touch' || owner.current !== event.pointerId) return
         owner.current = null
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        setPreview(current => current && !reducedMotion ? { ...current, leaving: true } : null)
+        setPreview(current => current && { ...current, leaving: true })
       },
     }
   }
 
   const floatingPreview = (
-    <div
-      ref={position}
-      className="pointer-events-none fixed top-0 left-0 z-50 h-50 w-[225px]
-                 translate-x-preview-x translate-y-preview-y md:h-80 md:w-90"
-    >
+    <div ref={position} className="pointer-events-none fixed inset-0 z-50 @container-size">
       {preview && (
         <div
-          className={`relative size-full overflow-hidden rounded-2xl bg-white shadow-xl motion-reduce:animate-none
-            ${preview.leaving ? 'animate-preview-out' : 'animate-preview-in'}`}
-          onAnimationEnd={event => {
-            if (preview.leaving && event.target === event.currentTarget) setPreview(null)
-          }}
+          ref={panel}
+          className="preview-panel relative aspect-9/8 w-[225px] max-w-preview
+                     translate-x-preview-x translate-y-preview-y
+                     overflow-hidden rounded-2xl bg-white shadow-xl md:w-90"
+          data-leaving={leaving || undefined}
         >
-          {preview.previous && (
+          {preview.background && (
             <img
-              src={preview.previous}
-              srcSet={previewSrcSet(preview.previous)}
+              key={preview.background}
+              src={preview.background}
+              srcSet={previewSrcSet(preview.background)}
               alt=""
               className="preview-image"
             />
           )}
-          <img
-            key={preview.image}
-            src={preview.image}
-            srcSet={previewSrcSet(preview.image)}
-            decoding="async"
-            alt=""
-            className="preview-image origin-bottom motion-safe:animate-preview-image"
-          />
+          {preview.image !== preview.background && (
+            <img
+              ref={incoming}
+              key={preview.image}
+              src={preview.image}
+              srcSet={previewSrcSet(preview.image)}
+              decoding="async"
+              alt=""
+              className="preview-image origin-bottom motion-safe:animate-preview-image"
+            />
+          )}
         </div>
       )}
     </div>

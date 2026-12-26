@@ -38,7 +38,7 @@
   await pointer(second, 'over', 'pen', 140)
   await pointer(first, 'out', 'mouse', 90)
   check(active() === '/images/slayterHIL.webp', 'Non-owner dismissed pen preview')
-  check(!popup.querySelector('.animate-preview-out'), 'Non-owner started an exit')
+  check(!popup.querySelector('[data-leaving]'), 'Non-owner started an exit')
   await pointer(first, 'over', 'mouse', 100)
   check(active() === '/images/boilermate.webp', 'Mouse did not reclaim preview')
   await pointer(second, 'move', 'pen', 160)
